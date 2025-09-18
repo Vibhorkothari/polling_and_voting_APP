@@ -11,8 +11,13 @@ const Dashboard = () => {
   const [loading, setLoading] = useState(true);
 
   const fetchUserPolls = useCallback(async () => {
+    if (!user || !user._id) {
+      setLoading(false);
+      return;
+    }
+    
     try {
-      const response = await axios.get(`/api/polls/user/${user.id}`);
+      const response = await axios.get(`/api/polls/user/${user._id}`);
       setPolls(response.data.polls);
     } catch (error) {
       console.error('Error fetching polls:', error);
@@ -22,8 +27,10 @@ const Dashboard = () => {
   }, [user]);
 
   useEffect(() => {
-    if (user) {
+    if (user && user._id) {
       fetchUserPolls();
+    } else {
+      setLoading(false);
     }
   }, [user, fetchUserPolls]);
 
@@ -46,62 +53,64 @@ const Dashboard = () => {
   }
 
   return (
-    <div className="max-w-6xl mx-auto">
-      <div className="flex items-center justify-between mb-8">
-        <h1 className="text-3xl font-bold text-gray-900">Dashboard</h1>
+    <div className="max-w-6xl mx-auto pt-20">
+      <div className="flex items-center justify-between mb-8 animate-fade-in-up">
+        <h1 className="text-4xl font-bold text-gradient-primary">Dashboard</h1>
         <Link
           to="/create"
-          className="btn btn-primary flex items-center space-x-2"
+          className="btn btn-primary btn-lg flex items-center space-x-2 group hover-glow"
         >
-          <FaPlus />
+          <FaPlus className="group-hover:scale-110 transition-transform duration-200" />
           <span>Create Poll</span>
         </Link>
       </div>
 
       {polls.length === 0 ? (
-        <div className="text-center py-12">
-          <div className="text-6xl mb-4">📊</div>
-          <h3 className="text-xl font-semibold text-gray-700 mb-2">
+        <div className="text-center py-16 animate-fade-in-up" style={{animationDelay: '0.2s'}}>
+          <div className="text-8xl mb-6 animate-float">📊</div>
+          <h3 className="text-2xl font-semibold text-slate-700 mb-4">
             No polls yet
           </h3>
-          <p className="text-gray-500 mb-6">
+          <p className="text-slate-500 mb-8 text-lg">
             Create your first poll to get started!
           </p>
-          <Link to="/create" className="btn btn-primary">
+          <Link to="/create" className="btn btn-primary btn-lg hover-glow">
             Create Your First Poll
           </Link>
         </div>
       ) : (
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {polls.map(poll => (
-            <div key={poll._id} className="card">
-              <h3 className="text-lg font-semibold mb-2">{poll.title}</h3>
-              <p className="text-gray-600 text-sm mb-4">
+          {polls.map((poll, index) => (
+            <div 
+              key={poll._id} 
+              className="card card-hover group animate-fade-in-up"
+              style={{animationDelay: `${index * 0.1}s`}}
+            >
+              <h3 className="text-lg font-semibold mb-3 group-hover:text-primary-700 transition-colors duration-200">{poll.title}</h3>
+              <p className="text-slate-600 text-sm mb-4 line-clamp-2">
                 {poll.description?.substring(0, 100)}...
               </p>
               
-              <div className="flex items-center justify-between text-sm text-gray-500 mb-4">
-                <span>{poll.totalVotes} votes</span>
-                <span className={`px-2 py-1 rounded-full text-xs ${
-                  poll.isActive ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'
-                }`}>
+              <div className="flex items-center justify-between text-sm text-slate-500 mb-4">
+                <span className="font-medium">{poll.totalVotes} votes</span>
+                <span className={`badge ${poll.isActive ? 'badge-success' : 'badge-error'}`}>
                   {poll.isActive ? 'Active' : 'Inactive'}
                 </span>
               </div>
 
-              <div className="flex space-x-2">
+              <div className="flex space-x-3">
                 <Link
                   to={`/poll/${poll._id}`}
-                  className="flex-1 btn btn-secondary text-center"
+                  className="flex-1 btn btn-secondary text-center group"
                 >
-                  <FaEye className="inline mr-1" />
-                  View
+                  <FaEye className="inline mr-1 group-hover:scale-110 transition-transform duration-200" />
+                  <span>View</span>
                 </Link>
                 <Link
                   to={`/analytics/${poll._id}`}
-                  className="btn btn-secondary"
+                  className="btn btn-secondary group"
                 >
-                  <FaChartBar />
+                  <FaChartBar className="group-hover:scale-110 transition-transform duration-200" />
                 </Link>
               </div>
             </div>

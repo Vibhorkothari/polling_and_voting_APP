@@ -1,4 +1,4 @@
-# PublicBooth - Polling & Voting App 🎯
+# TrustBallot - Polling & Voting App 🎯
 
 A modern, real-time polling and voting application built with Node.js, Express, MongoDB, Socket.io, and React. Create polls, vote instantly, and see results in real-time!
 
@@ -37,7 +37,7 @@ A modern, real-time polling and voting application built with Node.js, Express, 
 1. **Clone the repository**
    ```bash
    git clone <repository-url>
-   cd PublicBooth
+   cd TrustBallot
    ```
 
 2. **Install server dependencies**
@@ -95,7 +95,7 @@ A modern, real-time polling and voting application built with Node.js, Express, 
 ## 📁 Project Structure
 
 ```
-PublicBooth/
+TrustBallot/
 ├── client/                 # React frontend
 │   ├── public/
 │   ├── src/

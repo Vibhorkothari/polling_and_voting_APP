@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { formatDistanceToNow } from 'date-fns';
 import axios from 'axios';
-import { useAuth } from '../contexts/AuthContext';
 import { 
   FaEye, 
   FaVoteYea, 
@@ -42,11 +41,6 @@ const PollCard = ({ poll }) => {
     }
   };
 
-  const getStatusColor = () => {
-    if (!poll.isActive) return 'text-red-600';
-    if (poll.expiresAt && new Date() > new Date(poll.expiresAt)) return 'text-red-600';
-    return 'text-green-600';
-  };
 
   const getStatusText = () => {
     if (!poll.isActive) return 'Inactive';
@@ -57,90 +51,92 @@ const PollCard = ({ poll }) => {
   const totalVotes = poll.options.reduce((sum, option) => sum + option.votes, 0);
 
   return (
-    <div className="card hover:shadow-lg transition-shadow duration-200">
+    <div className="card card-hover group">
       {/* Header */}
-      <div className="flex items-start justify-between mb-4">
+      <div className="flex items-start justify-between mb-6">
         <div className="flex-1">
-          <h3 className="text-lg font-semibold text-gray-900 mb-2 line-clamp-2">
+          <h3 className="text-lg font-semibold text-slate-900 mb-3 line-clamp-2 group-hover:text-primary-700 transition-colors duration-200">
             {poll.title}
           </h3>
           {poll.description && (
-            <p className="text-gray-600 text-sm line-clamp-2 mb-2">
+            <p className="text-slate-600 text-sm line-clamp-2 mb-3">
               {poll.description}
             </p>
           )}
         </div>
-        <div className="flex items-center space-x-2 ml-4">
+        <div className="flex items-center space-x-3 ml-4">
           {poll.isPrivate ? (
-            <FaLock className="text-gray-400" title="Private Poll" />
+            <FaLock className="text-slate-400 group-hover:text-slate-600 transition-colors duration-200" title="Private Poll" />
           ) : (
-            <FaGlobe className="text-gray-400" title="Public Poll" />
+            <FaGlobe className="text-slate-400 group-hover:text-slate-600 transition-colors duration-200" title="Public Poll" />
           )}
-          <span className={`text-xs font-medium ${getStatusColor()}`}>
+          <span className={`badge ${getStatusText() === 'Active' ? 'badge-success' : 'badge-error'}`}>
             {getStatusText()}
           </span>
         </div>
       </div>
 
       {/* Creator Info */}
-      <div className="flex items-center space-x-2 mb-4">
+      <div className="flex items-center space-x-3 mb-5">
         {poll.creator?.avatar ? (
           <img 
             src={poll.creator.avatar} 
             alt={poll.creator.username}
-            className="w-6 h-6 rounded-full"
+            className="w-8 h-8 rounded-full ring-2 ring-primary-200 group-hover:ring-primary-400 transition-all duration-200"
           />
         ) : (
-          <div className="w-6 h-6 bg-primary-100 rounded-full flex items-center justify-center">
-            <FaUser className="text-primary-600 text-xs" />
+          <div className="w-8 h-8 bg-gradient-to-br from-primary-100 to-primary-200 rounded-full flex items-center justify-center group-hover:scale-110 transition-transform duration-200">
+            <FaUser className="text-primary-600 text-sm" />
           </div>
         )}
-        <span className="text-sm text-gray-600">
-          {poll.creator?.username || 'Anonymous'}
-        </span>
-        <span className="text-gray-400">•</span>
-        <span className="text-sm text-gray-500">
-          {formatDistanceToNow(new Date(poll.createdAt), { addSuffix: true })}
-        </span>
+        <div className="flex-1">
+          <span className="text-sm font-medium text-slate-700">
+            {poll.creator?.username || 'Anonymous'}
+          </span>
+          <span className="text-slate-400 mx-2">•</span>
+          <span className="text-sm text-slate-500">
+            {formatDistanceToNow(new Date(poll.createdAt), { addSuffix: true })}
+          </span>
+        </div>
       </div>
 
       {/* Category and Tags */}
-      <div className="flex items-center space-x-2 mb-4">
-        <span className="px-2 py-1 bg-primary-100 text-primary-700 text-xs rounded-full">
+      <div className="flex items-center space-x-2 mb-5">
+        <span className="badge badge-primary">
           {poll.category}
         </span>
         {poll.tags?.slice(0, 2).map(tag => (
-          <span key={tag} className="px-2 py-1 bg-gray-100 text-gray-600 text-xs rounded-full">
+          <span key={tag} className="badge badge-secondary">
             #{tag}
           </span>
         ))}
         {poll.tags?.length > 2 && (
-          <span className="text-xs text-gray-500">
+          <span className="text-xs text-slate-500 font-medium">
             +{poll.tags.length - 2} more
           </span>
         )}
       </div>
 
       {/* Poll Options */}
-      <div className="space-y-2 mb-4">
+      <div className="space-y-3 mb-6">
         {poll.options.slice(0, 3).map((option, index) => (
           <div
             key={index}
-            className={`poll-option ${selectedOption === index ? 'selected' : ''} ${
+            className={`poll-option group ${selectedOption === index ? 'selected' : ''} ${
               showResults ? 'voted' : ''
             }`}
             onClick={() => !showResults && setSelectedOption(index)}
           >
             <div className="flex items-center justify-between">
-              <span className="text-sm font-medium">{option.text}</span>
+              <span className="text-sm font-medium text-slate-700">{option.text}</span>
               {showResults && (
-                <span className="text-sm text-gray-600">
+                <span className="text-sm font-semibold text-slate-600">
                   {option.votes} votes ({Math.round((option.votes / totalVotes) * 100)}%)
                 </span>
               )}
             </div>
             {showResults && (
-              <div className="progress-bar mt-2">
+              <div className="progress-bar mt-3">
                 <div
                   className="progress-fill"
                   style={{
@@ -153,28 +149,28 @@ const PollCard = ({ poll }) => {
           </div>
         ))}
         {poll.options.length > 3 && (
-          <div className="text-sm text-gray-500 text-center">
+          <div className="text-sm text-slate-500 text-center font-medium py-2">
             +{poll.options.length - 3} more options
           </div>
         )}
       </div>
 
       {/* Stats */}
-      <div className="flex items-center justify-between text-sm text-gray-500 mb-4">
-        <div className="flex items-center space-x-4">
-          <span className="flex items-center space-x-1">
-            <FaVoteYea />
-            <span>{totalVotes} votes</span>
+      <div className="flex items-center justify-between text-sm text-slate-500 mb-6">
+        <div className="flex items-center space-x-6">
+          <span className="flex items-center space-x-2 group-hover:text-primary-600 transition-colors duration-200">
+            <FaVoteYea className="text-slate-400 group-hover:text-primary-500 transition-colors duration-200" />
+            <span className="font-medium">{totalVotes} votes</span>
           </span>
-          <span className="flex items-center space-x-1">
-            <FaEye />
-            <span>{poll.options.length} options</span>
+          <span className="flex items-center space-x-2 group-hover:text-primary-600 transition-colors duration-200">
+            <FaEye className="text-slate-400 group-hover:text-primary-500 transition-colors duration-200" />
+            <span className="font-medium">{poll.options.length} options</span>
           </span>
         </div>
         {poll.expiresAt && (
-          <div className="flex items-center space-x-1">
-            <FaClock />
-            <span>
+          <div className="flex items-center space-x-2">
+            <FaClock className="text-slate-400" />
+            <span className="font-medium">
               {new Date() > new Date(poll.expiresAt) 
                 ? 'Expired' 
                 : `Expires ${formatDistanceToNow(new Date(poll.expiresAt), { addSuffix: true })}`
@@ -185,20 +181,27 @@ const PollCard = ({ poll }) => {
       </div>
 
       {/* Actions */}
-      <div className="flex space-x-2">
+      <div className="flex space-x-3">
         <Link
           to={`/poll/${poll._id}`}
-          className="flex-1 btn btn-secondary text-center"
+          className="flex-1 btn btn-secondary text-center group"
         >
-          View Details
+          <span className="group-hover:scale-105 transition-transform duration-200">View Details</span>
         </Link>
         {!showResults && poll.isActive && (
           <button
             onClick={handleVote}
             disabled={voting || !selectedOption}
-            className="flex-1 btn btn-primary"
+            className="flex-1 btn btn-primary group"
           >
-            {voting ? 'Voting...' : 'Vote'}
+            {voting ? (
+              <div className="flex items-center justify-center space-x-2">
+                <div className="spinner w-4 h-4"></div>
+                <span>Voting...</span>
+              </div>
+            ) : (
+              <span className="group-hover:scale-105 transition-transform duration-200">Vote</span>
+            )}
           </button>
         )}
       </div>
